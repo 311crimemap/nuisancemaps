@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: locale-summary-refresh
+  namespace: crimemap
+spec:
+  schedule: "30 5 * * *"
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 480
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          imagePullSecrets:
+            - name: regcred
+          containers:
+            - name: locale-summary-refresh
+              image: ${IMAGE_REPO}/311crimemap/api:0.0.1-SNAPSHOT
+              imagePullPolicy: Always
+              args: ["refresh-locale-summary"]
+              resources:
+                requests:
+                  memory: "512Mi"
+                limits:
+                  memory: "1Gi"
+              envFrom:
+                - configMapRef:
+                    name: postgresql-configmap
+              env:
+                - name: JAVA_OPTS
+                  value: "-Dloader.main=com.quirkshop.nuisancemaps.jobs.DatabaseJobApplication"
+                - name: POSTGRESQL_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgresql-secrets
+                      key: POSTGRESQL_PASSWORD

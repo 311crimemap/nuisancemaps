@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Import;
 
 public class DatabaseJobApplication {
     public static void main(String[] args) {
-        if (args.length == 0 || !"warm-city-queries".equals(args[0])) {
-            throw new IllegalArgumentException("Expected the warm-city-queries job");
+        if (args.length == 0 || !("warm-city-queries".equals(args[0]) || "refresh-locale-summary".equals(args[0]))) {
+            throw new IllegalArgumentException("Expected warm-city-queries or refresh-locale-summary");
         }
 
         int exitCode;
@@ -22,8 +22,13 @@ public class DatabaseJobApplication {
                 .web(WebApplicationType.NONE)
                 .profiles("map-database-job")
                 .run(args)) {
-            int recordLimit = context.getEnvironment().getRequiredProperty("VITE_MAX_DATA_RECORDS", Integer.class);
-            exitCode = context.getBean(CityQueryWarmup.class).run(recordLimit);
+            if ("warm-city-queries".equals(args[0])) {
+                int recordLimit = context.getEnvironment().getRequiredProperty("VITE_MAX_DATA_RECORDS", Integer.class);
+                exitCode = context.getBean(CityQueryWarmup.class).run(recordLimit);
+            } else {
+                context.getBean(LocaleSummaryRefresh.class).run();
+                exitCode = 0;
+            }
         }
         System.exit(exitCode);
     }
@@ -31,6 +36,6 @@ public class DatabaseJobApplication {
     // Explicit imports keep the web application and worker scheduler out of the job.
     @EnableAutoConfiguration
     @AutoConfigurationPackage(basePackageClasses = NuisancemapsApplication.class)
-    @Import({CityQueryWarmup.class, Data311Service.class, DataCrimeService.class})
+    @Import({CityQueryWarmup.class, Data311Service.class, DataCrimeService.class, LocaleSummaryRefresh.class})
     static class JobConfiguration {}
 }
