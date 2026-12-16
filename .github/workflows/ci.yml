@@ -11,7 +11,7 @@ jobs:
 
     services:
       pg1:
-        image: bitnamilegacy/postgresql:13.5.0
+        image: mirror.gcr.io/bitnamilegacy/postgresql:16.4.0
         env:
           POSTGRESQL_USERNAME: postgres
           POSTGRESQL_PASSWORD: admin
@@ -40,7 +40,7 @@ jobs:
           --network host \
           -e PGPASSWORD=admin \
           -v ${{ github.workspace }}/db/01_enable_postgis.sql:/docker-entrypoint-initdb.d/01_enable_postgis.sql \
-          bitnamilegacy/postgresql:13.5.0 \
+          mirror.gcr.io/bitnamilegacy/postgresql:16.4.0 \
           psql -U postgres -d nuisancemaps_test -h localhost -f /docker-entrypoint-initdb.d/01_enable_postgis.sql
 
       #
@@ -53,7 +53,7 @@ jobs:
           -v ${{ github.workspace }}/api/src/main/resources/liquibase-test.properties:/liquibase/liquibase.properties \
           -v ${{ github.workspace }}/api/src/main/resources/db/changelog-master.yml:/liquibase/db/changelog-master.yml \
           -v ${{ github.workspace }}/api/src/main/resources/db/changelogs:/liquibase/db/changelogs \
-          liquibase/liquibase:4.25 \
+          mirror.gcr.io/liquibase/liquibase:4.25 \
           liquibase update \
           --url=jdbc:postgresql://localhost:5432/nuisancemaps_test \
           --username=postgres \
@@ -97,5 +97,5 @@ jobs:
           -v $HOME/.m2:/root/.m2 \
           -v ${{ github.workspace }}/data:/data \
           -w /api \
-          eclipse-temurin:17-jdk \
+          mirror.gcr.io/library/eclipse-temurin:17-jdk \
           bash -c "./mvnw test -P test -Dspring.profiles.active=test"
