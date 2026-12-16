@@ -11,7 +11,6 @@ import com.quirkshop.nuisancemaps.model.Source;
 import com.quirkshop.nuisancemaps.model.datajob.DataJob;
 import com.quirkshop.nuisancemaps.model.datajob.DataJobStatus;
 import com.quirkshop.nuisancemaps.repository.DataJobRepository;
-import com.quirkshop.nuisancemaps.repository.LocaleCategoryMinMaxReportedAtRepository;
 import com.quirkshop.nuisancemaps.repository.SourceRepository;
 import com.quirkshop.nuisancemaps.service.dataparser.DataParser;
 import com.quirkshop.nuisancemaps.service.dataparser.DataParserFactory;
@@ -25,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
 import net.logstash.logback.argument.StructuredArguments;
@@ -36,9 +34,6 @@ import net.logstash.logback.argument.StructuredArguments;
 
 @Service
 public class WorkerScheduleService {
-
-    @Autowired
-    LocaleCategoryMinMaxReportedAtRepository localeCategoryMinMaxReportedAtRepository;
 
     @Autowired
     SourceLoaderService sourceLoaderService;
@@ -68,21 +63,6 @@ public class WorkerScheduleService {
     /*
      * SCHEDULED TASKS
      */
-
-    // schedule every 12 hours, initial 5 min delay (avoid initial hanging on
-    // deploy, restarts)
-    @Scheduled(fixedRate = 4 * 60 * 60 * 1000, initialDelay = 5 * 60 * 1000)
-    @Transactional
-    public void refreshMaterializedView() {
-        String currentThreadName = Thread.currentThread().getName();
-        String uuid = UUID.randomUUID().toString();
-        MDC.put("traceId", uuid.substring(uuid.lastIndexOf('-') + 1));
-        MDC.put("threadName", currentThreadName);
-
-        log.info("Materialized view start refresh");
-        localeCategoryMinMaxReportedAtRepository.refreshMaterializedView();
-        log.info("Materialized view end refresh");
-    }
 
     @Async("asyncExecutor")
     @Scheduled(fixedDelay = 3500, initialDelay = 3000)

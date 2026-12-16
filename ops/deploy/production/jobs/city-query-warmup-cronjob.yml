@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: city-query-warmup
+  namespace: crimemap
+spec:
+  schedule: "45 3,11,15,19,23 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 240
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          imagePullSecrets:
+            - name: regcred
+          containers:
+            - name: city-query-warmup
+              image: ${IMAGE_REPO}/311crimemap/api:0.0.1-SNAPSHOT
+              imagePullPolicy: Always
+              args: ["warm-city-queries"]
+              resources:
+                requests:
+                  memory: "512Mi"
+                limits:
+                  memory: "1Gi"
+              envFrom:
+                - configMapRef:
+                    name: postgresql-configmap
+              env:
+                - name: JAVA_OPTS
+                  value: "-Dloader.main=com.quirkshop.nuisancemaps.jobs.DatabaseJobApplication"
+                - name: POSTGRESQL_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgresql-secrets
+                      key: POSTGRESQL_PASSWORD
+                - name: SPRING_DATASOURCE_URL
+                  value: "$(POSTGRESQL_URL)?prepareThreshold=0"
+                - name: VITE_MAX_DATA_RECORDS
+                  value: "10000"

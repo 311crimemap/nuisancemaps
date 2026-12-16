@@ -53,9 +53,9 @@ spec:
           imagePullPolicy: Always
           resources:
             requests:
-              memory: "1Gi"        # Minimum memory requested
+              memory: "768Mi"      # Minimum memory requested
             limits:
-              memory: "3Gi"        # Maximum memory allowed
+              memory: "1536Mi"     # Maximum memory allowed
           envFrom:
           - configMapRef:
               name: postgresql-configmap
