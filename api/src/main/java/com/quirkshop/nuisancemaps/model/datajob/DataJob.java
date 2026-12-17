@@ -92,8 +92,6 @@ public class DataJob {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    private static final int PARAM_LIMIT = Integer.parseInt(System.getenv("WORKER_QUERY_LIMIT"));
-
     public DataJob() {
         this.parameters = new HashMap<String, Object>();
     }
@@ -103,7 +101,7 @@ public class DataJob {
         this.source = source;
         this.orderKey = orderKey;
         this.parameters = new HashMap<String, Object>();
-        this.paramLimit = PARAM_LIMIT;
+        this.paramLimit = Integer.parseInt(System.getenv("WORKER_QUERY_LIMIT"));
         this.paramOffset = 0;
         this.status = DataJobStatus.QUEUED;
     }
